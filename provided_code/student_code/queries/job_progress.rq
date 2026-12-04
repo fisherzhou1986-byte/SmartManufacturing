@@ -1,0 +1,10 @@
+PREFIX : <https://example.org/krr-manufacturing#>
+
+SELECT ?job ?state ?machine ?completedOp
+WHERE {
+  ?job a :ProductionJob ;
+       :hasJobState ?state .
+  OPTIONAL { ?job :assignedToMachine ?machine . }
+  OPTIONAL { ?job :completedOperation ?completedOp . }
+}
+ORDER BY ?job ?completedOp
