@@ -45,4 +45,54 @@ def graph_to_asp(graph: Graph) -> str:
     # your ASP rules. Choose mappings consistent with your ontology and rules.
     # Include enough knowledge to determine readiness and valid assignments.
 
+    for job, step in graph.subject_objects(EX.hasStep):
+        job_name = asp_name(local_name(job))
+        step_name = asp_name(local_name(step))
+        facts.add(f"job_step({job_name},{step_name}).")
+
+    for job, product in graph.subject_objects(EX.producesProductType):
+        job_name = asp_name(local_name(job))
+        product_name = asp_name(local_name(product))
+        facts.add(f"production_job({job_name},{product_name}).")
+
+    for job, operation in graph.subject_objects(EX.requiresOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"job_operation({job_name},{operation_name}).")
+
+    for step, operation in graph.subject_objects(EX.stepOperation):
+        step_name = asp_name(local_name(step))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"step_operation({step_name},{operation_name}).")
+
+    for job, state in graph.subject_objects(EX.hasJobState):
+        job_name = asp_name(local_name(job))
+        state_name = asp_name(local_name(state))
+        facts.add(f"job_state({job_name},{state_name}).")
+
+    for machine, state in graph.subject_objects(EX.hasMachineState):
+        machine_name = asp_name(local_name(machine))
+        state_name = asp_name(local_name(state))
+        facts.add(f"machine_state({machine_name},{state_name}).")
+
+    for product, operation in graph.subject_objects(EX.requiresOperation):
+        product_name = asp_name(local_name(product))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"product_operation({product_name},{operation_name}).")
+
+    for job, operation in graph.subject_objects(EX.completedOperation):
+        job_name = asp_name(local_name(job))
+        operation_name = asp_name(local_name(operation))
+        facts.add(f"completed_operation({job_name},{operation_name}).")
+
+    for job, step in graph.subject_objects(EX.completedStep):
+        job_name = asp_name(local_name(job))
+        step_name = asp_name(local_name(step))
+        facts.add(f"completed_step({job_name},{step_name}).")
+
+    for prev_step, step in graph.subject_objects(EX.precedesStep):
+        prev_step_name = asp_name(local_name(prev_step))
+        step_name = asp_name(local_name(step))
+        facts.add(f"precedes_step({prev_step_name},{step_name}).")
+
     return "\n".join(sorted(facts)) + "\n"

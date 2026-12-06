@@ -13,23 +13,23 @@ ROOT = Path(__file__).resolve().parents[2]
 STUDENT_CODE = ROOT / "student_code"
 
 
-def run(scenario: Path, max_ticks: int = 60) -> dict:
-    simulator = ManufacturingSimulator.from_file(scenario)
-    twin = DigitalTwin(STUDENT_CODE / "ontology" / "manufacturing.ttl")
-    reasoner = AspReasoner(STUDENT_CODE / "asp" / "decision.lp")
-    # Initial events include job creation and machine-state sensor readings.
-    # observations() consumes events; step() returns the next batch.
-    observations = simulator.observations()
+# def run(scenario: Path, max_ticks: int = 60) -> dict:
+#     simulator = ManufacturingSimulator.from_file(scenario)
+#     twin = DigitalTwin(STUDENT_CODE / "ontology" / "manufacturing.ttl")
+#     reasoner = AspReasoner(STUDENT_CODE / "asp" / "decision.lp")
+#     # Initial events include job creation and machine-state sensor readings.
+#     # observations() consumes events; step() returns the next batch.
+#     observations = simulator.observations()
 
-    # TODO Task 7: implement the loop.
-    # 1. Read simulator.snapshot() and observations.
-    # 2. Update and reason over the RDF digital twin.
-    # 3. Run your SPARQL competency queries for evaluation/demonstration.
-    # 4. Translate the graph with twin.to_asp().
-    # 5. Call reasoner.decide(...).
-    # 6. Send result.actions to simulator.step(...).
-    # 7. Repeat after every environmental change until complete or max_ticks.
-    raise NotImplementedError("Implement Task 7 in student_code/src/system.py")
+#     # TODO Task 7: implement the loop.
+#     # 1. Read simulator.snapshot() and observations.
+#     # 2. Update and reason over the RDF digital twin.
+#     # 3. Run your SPARQL competency queries for evaluation/demonstration.
+#     # 4. Translate the graph with twin.to_asp().
+#     # 5. Call reasoner.decide(...).
+#     # 6. Send result.actions to simulator.step(...).
+#     # 7. Repeat after every environmental change until complete or max_ticks.
+#     raise NotImplementedError("Implement Task 7 in student_code/src/system.py")
 
 
 def main() -> None:

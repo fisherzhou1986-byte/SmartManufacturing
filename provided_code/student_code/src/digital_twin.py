@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Iterable
 
-from rdflib import Graph, Literal, Namespace, RDF, XSD
+from rdflib import Graph, Literal, Namespace, RDF, XSD, RDFS, OWL
+
 
 from student_code.provided.kg_to_asp import asp_name, graph_to_asp
 from student_code.provided.owl_reasoner import run_owl_reasoner
@@ -142,8 +143,72 @@ class DigitalTwin:
             if "job" in obs and obs["job"] in snapshot.get("jobs", {}):
                 g.add((obs_uri, EX.observesJob, EX[obs["job"]]))
 
+        # for test, Save all explicit triples before reasoning
+        explicit_triples = set(g)
+
         self.graph = g
         self.reason()
+        #for test
+        #self.get_inferred_triple(explicit_triples)
+        self.get_asp_results()
+
+    
+    #for test
+    def get_inferred_triple(self,explicit_triples):
+        # Get all newly inferred triples
+        all_triples = set(self.graph)
+        inferred_triples = set(self.graph) - explicit_triples
+
+        ignored_predicates = {
+            RDF.type,
+            RDFS.domain,
+            RDFS.range,
+            RDFS.subClassOf,
+            RDFS.subPropertyOf,
+            OWL.equivalentProperty,
+            OWL.sameAs,
+        }
+
+        ignored_names = {"Thing"}
+
+        # Print all inferred triples
+        print("\n========== ALL INFERRED TRIPLES ==========")
+
+        
+        #for s, p, o in sorted(inferred_triples, key=str):
+        for s, p, o in sorted(all_triples, key=str):
+            if p in ignored_predicates:
+                continue
+
+            if self.short_name(s) in ignored_names:
+                continue
+
+            if self.short_name(o) in ignored_names:
+                continue
+            # print(f"Subject:   {s}")
+            # print(f"Predicate: {p}")
+            # print(f"Object:    {o}")
+            # print("------------------------------------------")
+            print(f"{self.short_name(s)} -- {self.short_name(p)} --> {self.short_name(o)}")
+
+        print(f"Total inferred triples: {len(inferred_triples)}")
+        print("==========================================\n")
+
+
+    # for test
+    def get_asp_results(self) -> None:
+        asp_str= self.to_asp()
+        # Save to a .lp file
+        output_path = Path(__file__).resolve().parents[1] / "asp"  / "generated_facts.lp"
+        output_path.write_text(asp_str, encoding="utf-8")
+
+        print(f"ASP facts saved to: {output_path}")
+
+
+    #for tests
+    def short_name(self,uri):
+        return str(uri).split("#")[-1].split("/")[-1]
+
 
     def reason(self) -> None:
         """Materialize OWL 2 RL over the current asserted graph."""
