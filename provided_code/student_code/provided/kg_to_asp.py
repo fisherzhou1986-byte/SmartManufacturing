@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from rdflib import Graph, Namespace
+from rdflib import Graph, Namespace, RDF
 
 # Change this namespace if your ontology uses a different base IRI.
 EX = Namespace("https://example.org/krr-manufacturing#")
@@ -94,5 +94,16 @@ def graph_to_asp(graph: Graph) -> str:
         prev_step_name = asp_name(local_name(prev_step))
         step_name = asp_name(local_name(step))
         facts.add(f"precedes_step({prev_step_name},{step_name}).")
+
+    for subject, obj in graph.subject_objects(RDF.type):
+        if obj == EX.ProductionJob:
+            job_name = asp_name(local_name(subject))
+            facts.add(f"job({job_name}).")
+
+    for subject, obj in graph.subject_objects(RDF.type):
+            if obj == EX.Machine:
+                machine_name = asp_name(local_name(subject))
+                facts.add(f"machine({machine_name}).")
+
 
     return "\n".join(sorted(facts)) + "\n"
