@@ -41,10 +41,6 @@ def graph_to_asp(graph: Graph) -> str:
         operation_name = asp_name(local_name(operation))
         facts.add(f"capable({machine_name},{operation_name}).")
 
-    # TODO Task 5: export the current machine and job information needed by
-    # your ASP rules. Choose mappings consistent with your ontology and rules.
-    # Include enough knowledge to determine readiness and valid assignments.
-
     for job, step in graph.subject_objects(EX.hasStep):
         job_name = asp_name(local_name(job))
         step_name = asp_name(local_name(step))

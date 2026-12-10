@@ -59,7 +59,6 @@ class StudentDashboard:
     def checks(self) -> list[dict[str, object]]:
         # Progress hints only: these checks do not validate modeling choices
         # or correctness. The query check only detects additional files, not inference.
-        # Remove TODO markers when each task is implemented.
         ontology = (STUDENT / "ontology/manufacturing.ttl").read_text(encoding="utf-8")
         digital_twin = (STUDENT / "src/digital_twin.py").read_text(encoding="utf-8")
         adapter = (STUDENT / "provided/kg_to_asp.py").read_text(encoding="utf-8")

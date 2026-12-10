@@ -150,7 +150,7 @@ class DigitalTwin:
         self.reason()
         #for test
         #self.get_inferred_triple(explicit_triples)
-        self.get_asp_results()
+        #self.get_asp_results()
 
     
     #for test
