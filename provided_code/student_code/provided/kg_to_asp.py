@@ -51,11 +51,6 @@ def graph_to_asp(graph: Graph) -> str:
         product_name = asp_name(local_name(product))
         facts.add(f"production_job({job_name},{product_name}).")
 
-    for job, operation in graph.subject_objects(EX.requiresOperation):
-        job_name = asp_name(local_name(job))
-        operation_name = asp_name(local_name(operation))
-        facts.add(f"job_operation({job_name},{operation_name}).")
-
     for step, operation in graph.subject_objects(EX.stepOperation):
         step_name = asp_name(local_name(step))
         operation_name = asp_name(local_name(operation))
@@ -71,11 +66,6 @@ def graph_to_asp(graph: Graph) -> str:
         state_name = asp_name(local_name(state))
         facts.add(f"machine_state({machine_name},{state_name}).")
 
-    for product, operation in graph.subject_objects(EX.requiresOperation):
-        product_name = asp_name(local_name(product))
-        operation_name = asp_name(local_name(operation))
-        facts.add(f"product_operation({product_name},{operation_name}).")
-
     for job, operation in graph.subject_objects(EX.completedOperation):
         job_name = asp_name(local_name(job))
         operation_name = asp_name(local_name(operation))
@@ -89,24 +79,22 @@ def graph_to_asp(graph: Graph) -> str:
     for prev_step, step in graph.subject_objects(EX.precedesStep):
         prev_step_name = asp_name(local_name(prev_step))
         step_name = asp_name(local_name(step))
-        facts.add(f"precedes_step({prev_step_name},{step_name}).")
+        facts.add(f"precedes_step({prev_step_name},{step_name}).")      
 
     for subject, obj in graph.subject_objects(RDF.type):
+        if obj == EX.Machine:
+            machine_name = asp_name(local_name(subject))
+            facts.add(f"machine({machine_name}).")
+
         if obj == EX.ProductionJob:
             job_name = asp_name(local_name(subject))
             facts.add(f"job({job_name}).")
 
-    for subject, obj in graph.subject_objects(RDF.type):
-            if obj == EX.Machine:
-                machine_name = asp_name(local_name(subject))
-                facts.add(f"machine({machine_name}).")
-
     for job, machine in graph.subject_objects(EX.assignedToMachine):
-        if machine != None:
+        if machine is not None:
             job_name = asp_name(local_name(job))
             machine_name = asp_name(local_name(machine))
             facts.add(f"assigned_to({job_name},{machine_name}).")
-            
 
 
     return "\n".join(sorted(facts)) + "\n"
