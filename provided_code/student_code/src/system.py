@@ -18,26 +18,34 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
     simulator = ManufacturingSimulator.from_file(scenario)
     twin = DigitalTwin(STUDENT_CODE / "ontology" / "manufacturing.ttl")
     reasoner = AspReasoner(STUDENT_CODE / "asp" / "decision.lp")
-    # Initial events include job creation and machine-state sensor readings.
-    # observations() consumes events; step() returns the next batch.
+
+    # Initial observations
     observations = simulator.observations()
 
+    query_files = sorted(QUERIES.glob("*.rq"))
+
     ticks_t = 0
-    # 7. Repeat after every environmental change until complete or max_ticks.
-    while not simulator.is_complete() and ticks_t < max_ticks  :
+
+    # Repeat until complete or max_ticks
+    while not simulator.is_complete() and ticks_t < max_ticks:
         try:
-            # 1. Read simulator.snapshot() and observations.
+            # 1. Observe
             snapshot = simulator.snapshot()
-            ticks_t  =snapshot.get("tick",0)
-            print("Current tick:", ticks_t)
+            current_tick = snapshot.get("tick", 0)
+
+            print("Current simulator tick:", current_tick)
+            print("Current run tick:", ticks_t)
             print("Is complete:", simulator.is_complete())
-            
-            # 2. Update and reason over the RDF digital twin.
+
+            # 2. Represent: update RDF digital twin
             twin.update(snapshot, observations)
-            # 3. Run your SPARQL competency queries for evaluation/demonstration.
-            for query_path in QUERIES.glob("*.rq"):
+
+            # 3. Run SPARQL competency queries
+            for query_path in query_files:
                 query_result = twin.query_file(query_path)
-                print("--- New Query ---")
+
+                print(f"--- {query_path.stem} ---")
+
                 for x in query_result:
                     if "job" in x and "state" in x:
                         job_name = x.get("job", "").split("#")[-1]
@@ -61,33 +69,57 @@ def run(scenario: Path, max_ticks: int = 60) -> dict:
                     elif "machine" in x and "state" in x:
                         machine_name = x.get("machine", "").split("#")[-1]
                         state_name = x.get("state", "").split("#")[-1]
+
                         print(f"machine: {machine_name}, state: {state_name}")
 
-        
-            # 4. Translate the graph with twin.to_asp().
-            asp_facts= twin.to_asp()
-            # 5. Call reasoner.decide(...).
+            # 4. Translate RDF graph into ASP facts
+            asp_facts = twin.to_asp()
+
+            # 5. Reason and decide
             result = reasoner.decide(asp_facts, twin)
-            # 6. Send result.actions to simulator.step(...).
-            events = simulator.step(result.actions)
-            observations = events
+
+            # 6. Act and collect next observations
+            observations = simulator.step(result.actions)
+
+            ticks_t += 1
+
         except Exception as error:
             print(f"Error at tick {ticks_t}: {error}")
-            break
-    
+            raise
+
+    # Final results
+    final_snapshot = simulator.snapshot()
+
+    latest_query_results = {
+        q_path.stem: twin.query_file(q_path)
+        for q_path in query_files
+    }
+
+    return {
+        "scenario": str(scenario),
+        "ticks_executed": ticks_t,
+        "complete": simulator.is_complete(),
+        "final_tick": simulator.tick,
+        "jobs": final_snapshot.get("jobs", {}),
+        "query_results": latest_query_results,
+        "machines": final_snapshot.get("machines", {}),
+    }
 
 
 def main() -> None:
-    """Read command-line options and invoke the control loop you implement."""
     parser = argparse.ArgumentParser(description=__doc__)
+
     parser.add_argument(
         "--scenario",
         type=Path,
-        #default=ROOT / "simulator" / "scenarios" / "normal_flow.json",
-        default=ROOT / "simulator" / "scenarios" / "machine_unavailable.json",
+        #default=ROOT / "simulator" / "scenarios" / "machine_unavailable.json",
+        default=ROOT / "simulator" / "scenarios" / "normal_flow.json",
     )
+
     parser.add_argument("--max-ticks", type=int, default=60)
+
     args = parser.parse_args()
+
     print(run(args.scenario, args.max_ticks))
 
 

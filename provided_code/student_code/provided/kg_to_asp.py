@@ -101,5 +101,12 @@ def graph_to_asp(graph: Graph) -> str:
                 machine_name = asp_name(local_name(subject))
                 facts.add(f"machine({machine_name}).")
 
+    for job, machine in graph.subject_objects(EX.assignedToMachine):
+        if machine != None:
+            job_name = asp_name(local_name(job))
+            machine_name = asp_name(local_name(machine))
+            facts.add(f"assigned_to({job_name},{machine_name}).")
+            
+
 
     return "\n".join(sorted(facts)) + "\n"

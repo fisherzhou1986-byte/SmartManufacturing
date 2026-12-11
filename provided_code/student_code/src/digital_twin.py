@@ -143,14 +143,9 @@ class DigitalTwin:
             if "job" in obs and obs["job"] in snapshot.get("jobs", {}):
                 g.add((obs_uri, EX.observesJob, EX[obs["job"]]))
 
-        # for test, Save all explicit triples before reasoning
-        explicit_triples = set(g)
 
         self.graph = g
         self.reason()
-        #for test
-        #self.get_inferred_triple(explicit_triples)
-        #self.get_asp_results()
 
     
     #for test
